@@ -11,6 +11,11 @@ main.js
 pnpm-lock.yaml
 npm-lock.yaml
 
+# Test coverage
+coverage/
+
+# OS
 .DS_Store
+Thumbs.db
 .polytoken/permissions.local.yaml
 .bench
