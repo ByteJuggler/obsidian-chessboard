@@ -2,10 +2,10 @@
 
 Latest entry is at the top. Add a row each time coverage changes meaningfully.
 
-| Date | Commit | Tests | Statements | Branches |
-|------|--------|------:|------------|----------|
-| 2026-06-30 | `463a249` test: expand test suite to 114 tests | 114 | 95.07% (676/711) | 85.18% (253/297) |
-| 2026-06-23 | `9ae2ff4` test: add Vitest test suite (87 tests) | 87 | 87.34% (621/711) | 72.05% (214/297) |
+| Date | Commit | Tests | Statements | Branches | Functions | Lines |
+|------|--------|------:|------------|----------|-----------|-------|
+| 2026-06-30 | `463a249` test: expand test suite to 114 tests | 114 | 95.07% (676/711) | 85.18% (253/297) | 90.00% (81/90) | 95.18% (652/685) |
+| 2026-06-23 | `9ae2ff4` test: add Vitest test suite (87 tests) | 87 | 87.34% (621/711) | 72.05% (214/297) | 87.77% (79/90) | 88.17% (604/685) |
 
 ## Known permanent gaps
 
