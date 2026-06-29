@@ -191,6 +191,16 @@ describe('parseCodeBlock', () => {
       const ann = result.annotations[0]
       if (ann.type === 'highlight') expect(ann.color).toBe('green')
     })
+
+    it('parses highlight /b color', () => {
+      // Scenario: The /b suffix overrides the highlight color to blue
+      // Given: annotation token "He4/b"
+      // When: parseCodeBlock is called
+      // Then: the highlight annotation color is blue
+      const result = parseCodeBlock(`${STARTING_FEN}\nannotations: He4/b`)
+      const ann = result.annotations[0]
+      if (ann.type === 'highlight') expect(ann.color).toBe('blue')
+    })
   })
 
   describe('icon annotations', () => {
@@ -201,6 +211,8 @@ describe('parseCodeBlock', () => {
       ['??e4', 'e4', 'blunder'],
       ['?e4', 'e4', 'mistake'],
       ['Fe4', 'e4', 'forced'],
+      ['#We4', 'e4', 'checkmate_white'],
+      ['#Be4', 'e4', 'checkmate_black'],
     ]
 
     for (const [token, square, icon] of cases) {
@@ -275,6 +287,36 @@ describe('parseCodeBlock', () => {
       const ann = result.annotations[0]
       if (ann.type === 'shape') expect(ann.color).toBe('yellow')
     })
+
+    it('parses shape with /g color', () => {
+      // Scenario: The /g suffix overrides the shape color to green
+      // Given: annotation token "Ce4/g"
+      // When: parseCodeBlock is called
+      // Then: the shape annotation color is green
+      const result = parseCodeBlock(`${STARTING_FEN}\nannotations: Ce4/g`)
+      const ann = result.annotations[0]
+      if (ann.type === 'shape') expect(ann.color).toBe('green')
+    })
+
+    it('parses shape with /b color', () => {
+      // Scenario: The /b suffix overrides the shape color to blue
+      // Given: annotation token "Ce4/b"
+      // When: parseCodeBlock is called
+      // Then: the shape annotation color is blue
+      const result = parseCodeBlock(`${STARTING_FEN}\nannotations: Ce4/b`)
+      const ann = result.annotations[0]
+      if (ann.type === 'shape') expect(ann.color).toBe('blue')
+    })
+
+    it('parses shape with /y color', () => {
+      // Scenario: The /y suffix overrides the shape color to yellow
+      // Given: annotation token "Ce4/y"
+      // When: parseCodeBlock is called
+      // Then: the shape annotation color is yellow
+      const result = parseCodeBlock(`${STARTING_FEN}\nannotations: Ce4/y`)
+      const ann = result.annotations[0]
+      if (ann.type === 'shape') expect(ann.color).toBe('yellow')
+    })
   })
 
   it('parses multiple annotations across multiple lines', () => {
@@ -285,5 +327,24 @@ describe('parseCodeBlock', () => {
     const input = `${STARTING_FEN}\nannotations: He4 Hd4\nannotations: Ae2-e4`
     const result = parseCodeBlock(input)
     expect(result.annotations).toHaveLength(3)
+  })
+
+  it('skips blank lines in the block body', () => {
+    // Scenario: Empty lines between options in a code block are silently ignored
+    // Given: a code block with a blank line between the FEN and an annotation line
+    // When: parseCodeBlock is called
+    // Then: the annotation is still parsed and the result is valid
+    const input = `${STARTING_FEN}\n\nannotations: He4`
+    const result = parseCodeBlock(input)
+    expect(result.annotations).toHaveLength(1)
+    expect(result.fen).toBe(STARTING_FEN)
+  })
+
+  it('throws on an invalid orientation value', () => {
+    // Scenario: An unrecognised orientation value is a hard error, not silently ignored
+    // Given: a code block with "orientation: sideways"
+    // When: parseCodeBlock is called
+    // Then: an Error is thrown
+    expect(() => parseCodeBlock(`${STARTING_FEN}\norientation: sideways`)).toThrow()
   })
 })

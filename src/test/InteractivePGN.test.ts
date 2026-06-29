@@ -8,6 +8,10 @@ function bgAnnotations(container: HTMLElement) {
   return container.querySelector('[data-group="annotations-bg"]')!
 }
 
+function fgAnnotations(container: HTMLElement) {
+  return container.querySelector('[data-group="annotations-fg"]')!
+}
+
 function getNavButtons(container: HTMLElement) {
   const btns = container.querySelectorAll<HTMLButtonElement>('button.chess-pgn-btn')
   return {
@@ -141,6 +145,50 @@ describe('createInteractivePGNBoard', () => {
     expect(last.disabled).toBe(true)
   })
 
+  describe('show-move in interactive board', () => {
+    it('show-move: squares highlights the last move squares', () => {
+      // Scenario: The show-move option works in interactive mode as well as static PGN
+      // Given: an interactive board at ply 1 with show-move='squares'
+      // When: the board is rendered
+      // Then: the background annotations group has children (the from/to square highlights)
+      const el = createInteractivePGNBoard(SIMPLE_PGN, BOARD_OPTS, 1, 'squares', 320, false)
+      expect(bgAnnotations(el).children.length).toBeGreaterThan(0)
+    })
+
+    it('show-move: arrow adds a highlight and an arrow', () => {
+      // Scenario: The 'arrow' mode draws both highlights and an arrow for the last move in interactive mode
+      // Given: an interactive board at ply 1 with show-move='arrow'
+      // When: the board is rendered
+      // Then: background annotations has highlights AND foreground annotations has the arrow path
+      const el = createInteractivePGNBoard(SIMPLE_PGN, BOARD_OPTS, 1, 'arrow', 320, false)
+      expect(bgAnnotations(el).children.length).toBeGreaterThan(0)
+      expect(fgAnnotations(el).children.length).toBeGreaterThan(0)
+    })
+  })
+
+  describe('checkmate detection', () => {
+    // Fool's Mate — shortest possible checkmate: white king on e1 is mated after 2...Qh4#
+    const FOOLS_MATE = '1.f3 e5 2.g4 Qh4#'
+
+    it('renders automatic checkmate icon at the final ply of a checkmate game', () => {
+      // Scenario: When a game ends in checkmate the mated king's square automatically gets a checkmate icon
+      // Given: an interactive board of Fool's Mate at ply 4 (the final move, checkmate)
+      // When: the board is rendered at the checkmate position
+      // Then: the foreground annotations group has at least one child (the automatic checkmate icon)
+      const el = createInteractivePGNBoard(FOOLS_MATE, BOARD_OPTS, 4, 'none', 320, false)
+      expect(fgAnnotations(el).children.length).toBeGreaterThan(0)
+    })
+
+    it('no automatic checkmate icon before the checkmate ply', () => {
+      // Scenario: The automatic checkmate icon must not appear before the position actually is checkmate
+      // Given: an interactive board of Fool's Mate initialised at ply 3 (one before checkmate)
+      // When: the board is rendered
+      // Then: the foreground annotations group is empty (no checkmate yet, no user annotations)
+      const el = createInteractivePGNBoard(FOOLS_MATE, BOARD_OPTS, 3, 'none', 320, false)
+      expect(fgAnnotations(el).children.length).toBe(0)
+    })
+  })
+
   describe('annotations', () => {
     const HIGHLIGHT_ANN = [{ type: 'highlight' as const, square: 'e5', color: 'green' as const }]
 
@@ -184,6 +232,26 @@ describe('createInteractivePGNBoard', () => {
       expect(bgAnnotations(el).children.length).toBeGreaterThan(0)
       prev.click()
       expect(bgAnnotations(el).children.length).toBe(0)
+    })
+
+    it('renders icon annotation in the foreground group at the target ply', () => {
+      // Scenario: An icon annotation (move-quality badge) is rendered above the pieces at the target ply
+      // Given: an interactive board at ply 2 with a 'brilliant' icon annotation on e5
+      // When: the board is rendered at ply 2 (the target)
+      // Then: the foreground annotations group has at least one child (the icon)
+      const ICON_ANN = [{ type: 'icon' as const, square: 'e5', icon: 'brilliant' }]
+      const el = createInteractivePGNBoard(SIMPLE_PGN, BOARD_OPTS, 2, 'none', 320, false, false, ICON_ANN)
+      expect(fgAnnotations(el).children.length).toBeGreaterThan(0)
+    })
+
+    it('renders shape annotation in the foreground group at the target ply', () => {
+      // Scenario: A shape annotation (circle/square/squircle) is rendered above the pieces at the target ply
+      // Given: an interactive board at ply 2 with a circle shape annotation on e5
+      // When: the board is rendered at ply 2 (the target)
+      // Then: the foreground annotations group has at least one child (the shape)
+      const SHAPE_ANN = [{ type: 'shape' as const, square: 'e5', shape: 'circle' as const, color: 'green' as const }]
+      const el = createInteractivePGNBoard(SIMPLE_PGN, BOARD_OPTS, 2, 'none', 320, false, false, SHAPE_ANN)
+      expect(fgAnnotations(el).children.length).toBeGreaterThan(0)
     })
   })
 

@@ -74,4 +74,53 @@ describe('parsePGNBlock', () => {
     const { annotations } = parsePGNBlock(source)
     expect(annotations).toHaveLength(0)
   })
+
+  it('parses interactive: true', () => {
+    // Scenario: The interactive: option enables interactive navigation controls
+    // Given: a PGN block with "interactive: true"
+    // When: parsePGNBlock is called
+    // Then: interactive is true
+    const { interactive } = parsePGNBlock('interactive: true\n1.e4 e5')
+    expect(interactive).toBe(true)
+  })
+
+  it('parses interactive: false', () => {
+    // Scenario: The interactive: option can be explicitly disabled
+    // Given: a PGN block with "interactive: false"
+    // When: parsePGNBlock is called
+    // Then: interactive is false
+    const { interactive } = parsePGNBlock('interactive: false\n1.e4 e5')
+    expect(interactive).toBe(false)
+  })
+
+  it('parses move-list: true and implicitly enables interactive', () => {
+    // Scenario: move-list: true requires interactive navigation to stay in sync, so it forces interactive on
+    // Given: a PGN block with "move-list: true" and no explicit interactive option
+    // When: parsePGNBlock is called
+    // Then: moveList is true and interactive is also true (auto-enabled)
+    const { moveList, interactive } = parsePGNBlock('move-list: true\n1.e4 e5')
+    expect(moveList).toBe(true)
+    expect(interactive).toBe(true)
+  })
+
+  it('parses move-list: false', () => {
+    // Scenario: The move-list: option can be explicitly disabled
+    // Given: a PGN block with "move-list: false"
+    // When: parsePGNBlock is called
+    // Then: moveList is false
+    const { moveList } = parsePGNBlock('move-list: false\n1.e4 e5')
+    expect(moveList).toBe(false)
+  })
+
+  it('parses options correctly with CRLF line endings', () => {
+    // Scenario: Code blocks authored on Windows use CRLF line endings, which must not break option parsing
+    // Given: a PGN block source with CRLF line endings
+    // When: parsePGNBlock is called
+    // Then: ply and orientation are parsed correctly and the PGN moves are preserved
+    const source = 'ply: 5\r\norientation: black\r\n1.e4 e5'
+    const result = parsePGNBlock(source)
+    expect(result.ply).toBe(5)
+    expect(result.orientation).toBe('black')
+    expect(result.pgnSource).toContain('1.e4 e5')
+  })
 })

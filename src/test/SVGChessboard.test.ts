@@ -164,6 +164,37 @@ describe('SVGChessboard.fromFEN', () => {
     expect(fgAnnotations(g).children[0].tagName).toBe('g')
   })
 
+  it('addIcon() renders checkmate_white icon', () => {
+    // Scenario: The checkmate_white icon (added automatically on checkmate) renders correctly
+    // Given: a board where addIcon('e1', 'checkmate_white') is called
+    // When: draw() is called
+    // Then: the foreground annotations group contains one g element
+    const sv = SVGChessboard.fromFEN(STARTING_FEN, NO_COORDS)
+    sv.addIcon('e1', 'checkmate_white')
+    expect(fgAnnotations(sv.draw()).children).toHaveLength(1)
+  })
+
+  it('addIcon() renders checkmate_black icon', () => {
+    // Scenario: The checkmate_black icon (added automatically when black is mated) renders correctly
+    // Given: a board where addIcon('e8', 'checkmate_black') is called
+    // When: draw() is called
+    // Then: the foreground annotations group contains one g element
+    const sv = SVGChessboard.fromFEN(STARTING_FEN, NO_COORDS)
+    sv.addIcon('e8', 'checkmate_black')
+    expect(fgAnnotations(sv.draw()).children).toHaveLength(1)
+  })
+
+  it('renders correctly with black orientation', () => {
+    // Scenario: Board flipped to Black's perspective uses mirrored coordinates for all elements
+    // Given: a board constructed with orientation: 'black'
+    // When: draw() is called
+    // Then: the board group has 64 squares (same count) and piece rendering does not throw
+    const sv = SVGChessboard.fromFEN(STARTING_FEN, { ...NO_COORDS, orientation: 'black' })
+    const g = sv.draw()
+    expect(board(g).children).toHaveLength(64)
+    expect(pieces(g).children).toHaveLength(32)
+  })
+
   it('multiple foreground annotations stack', () => {
     // Scenario: Mixed foreground annotations all render into the same group
     // Given: an arrow, a circle shape, and a blunder icon added to the board
